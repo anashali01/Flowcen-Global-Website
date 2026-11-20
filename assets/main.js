@@ -97,8 +97,8 @@ function act(){ const d = IND[this.dataset.k]; if (!d || this.classList.contains
   panel.innerHTML = `<div class="fade-swap"><span class="eyebrow">Industry</span><h3>${d[0]}</h3><p>${d[1]}</p>
     <div class="pills">${d[3].map(p=>`<span>${p}</span>`).join('')}</div></div><img class="fade-swap" src="assets/img/${d[2]}.webp" alt="">`; }
 
-// Products filter + search
-const fbtns = document.querySelectorAll('.filters button'), prods = document.querySelectorAll('.prod'), q = document.getElementById('q');
+// Simple chip filter (blog page) — the products page uses catalog.js
+const fbtns = document.querySelectorAll('.filters button'), prods = document.querySelectorAll('.prod'), q = null;
 function applyFilter(){
   const f = document.querySelector('.filters button.on')?.dataset.f || 'all', t = (q?.value || '').toLowerCase(); let n = 0;
   prods.forEach(p => { const ok = (f === 'all' || p.dataset.g === f) && p.textContent.toLowerCase().includes(t); p.classList.toggle('hide', !ok); n += ok; });
