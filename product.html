@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product — Flowcen Global</title>
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/catalog.css?v=4">
+<link rel="stylesheet" href="assets/product.css?v=4">
+</head>
+<body data-page="products">
+<div id="site-header"></div>
+
+<main class="pd-top"><div class="wrap">
+  <nav class="crumbs" id="crumbs"></nav>
+  <div class="pd-grid">
+    <!-- Gallery -->
+    <div class="gal">
+      <div class="gal-main" id="gal-main">
+        <div class="gal-track" id="gal-track"></div>
+        <button class="gal-nav prev" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="gal-nav next" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="gal-count" id="gal-count"></span>
+        <button class="gal-zoom" id="gal-full" aria-label="View full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="gal-thumbs" id="gal-thumbs"></div>
+    </div>
+    <!-- Summary -->
+    <div class="pd-info">
+      <span class="eyebrow" id="pd-cat"></span>
+      <h1 id="pd-name"></h1>
+      <p class="pd-lead" id="pd-desc"></p>
+      <div class="pd-keys" id="pd-keys"></div>
+      <ul class="pd-feat" id="pd-feat"></ul>
+      <div class="pd-cta">
+        <button class="btn btn-primary" id="pd-quote">Request a quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn btn-ghost" id="pd-add">+ Add to enquiry list</button>
+      </div>
+      <div class="pd-trust"><span>✓ 100% pressure tested</span><span>✓ MTC &amp; test reports</span><span>✓ Third-party inspection</span></div>
+    </div>
+  </div>
+</div></main>
+
+<!-- Tabs -->
+<section class="pd-tabs-sec">
+  <div class="tabbar" role="tablist"><div class="wrap">
+    <button role="tab" class="on" data-tab="overview">Overview</button>
+    <button role="tab" data-tab="specs">Specifications</button>
+    <button role="tab" data-tab="apps">Applications</button>
+  </div></div>
+  <div class="wrap">
+    <div class="tabpane on" id="tab-overview"></div>
+    <div class="tabpane" id="tab-specs"></div>
+    <div class="tabpane" id="tab-apps"></div>
+  </div>
+</section>
+
+<section class="bg-soft" style="padding:80px 0">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:30px"><div><span class="eyebrow">Related</span><h2 style="font-size:clamp(26px,3vw,38px)">More from <span id="rel-cat"></span></h2></div>
+      <a class="btn btn-ghost" id="rel-all" href="products.html">View all →</a></div>
+    <div class="pgrid" id="related"></div>
+    <div class="pd-pn" id="pd-pn"></div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lb" id="lb"><button class="lb-x" aria-label="Close">×</button>
+  <button class="lb-nav prev" data-step="-1" aria-label="Previous">‹</button><img id="lb-img" alt=""><button class="lb-nav next" data-step="1" aria-label="Next">›</button>
+  <span class="lb-count" id="lb-count"></span></div>
+
+<div id="site-footer"></div>
+<script src="assets/main.js?v=4"></script>
+<script src="assets/products-data.js?v=4"></script>
+<script src="assets/gallery-data.js?v=4"></script>
+<script src="assets/overview-data.js?v=4"></script>
+<script src="assets/product.js?v=4"></script>
+</body>
+</html>

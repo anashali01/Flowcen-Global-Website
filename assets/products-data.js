@@ -10,6 +10,15 @@ const INDS = {oil:'Oil & Gas', chem:'Chemical & Petrochem', power:'Power & Steam
 const SVCS = {forged:'Forged (API 602)', cryogenic:'Cryogenic', automated:'Automated', wear:'Slurry / Wear', firesafe:'Fire-Safe', hp:'High Pressure'};
 const CLASSES = ['150','300','600','800','900','1500','2500','PN10–40'];
 
+// Inch sizes as fractions: 0.5 → 1/2", 1.5 → 1-1/2", 0.25 → 1/4"
+function inch(v){
+  const whole = Math.floor(v), frac = Math.round((v - whole) * 8) / 8;
+  const F = {0.125:'1/8', 0.25:'1/4', 0.375:'3/8', 0.5:'1/2', 0.625:'5/8', 0.75:'3/4', 0.875:'7/8'};
+  if (!frac) return whole + '"';
+  return (whole ? whole + '-' : '') + F[frac] + '"';
+}
+const fmtSize = s => s[1] ? `${inch(s[0])} – ${inch(s[1])}` : 'Universal';
+
 const PRODUCTS = [
  // ---- Ball
  {id:'floating-ball',cat:'ball',name:'Floating Ball Valve',desc:'Two-piece cast body with floating ball for reliable bubble-tight isolation in general process lines.',size:[0.5,10],cls:['150','300','600'],mat:['CS','SS','LTCS'],op:['manual','gear','pneumatic','electric'],ind:['oil','chem','water'],svc:['firesafe'],ends:'Flanged RF / RTJ, Screwed, SW',design:'API 608 / ISO 17292',test:'API 598'},

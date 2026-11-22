@@ -5,7 +5,6 @@ const state = {cat:new Set(), cls:new Set(), mat:new Set(), op:new Set(), ind:ne
 let enquiry = [];
 try { enquiry = JSON.parse(localStorage.getItem('fg-enquiry') || '[]'); } catch (e) {}
 const saveEnq = () => { try { localStorage.setItem('fg-enquiry', JSON.stringify(enquiry)); } catch (e) {} };
-const fmtSize = s => s[1] ? `${s[0]}" – ${s[1]}"` : 'Universal';
 const GROUPS = [
   ['cat','Product type',CATS],['svc','Service',SVCS],['cls','Pressure class',Object.fromEntries(CLASSES.map(c=>[c,c==='PN10–40'?c:'Class '+c]))],
   ['mat','Material',MATS],['op','Operation',OPS],['ind','Industry',INDS]
@@ -78,20 +77,20 @@ function render(){
 
   const grid = $('#grid');
   grid.innerHTML = list.map((p,i) => `
-    <article class="pc" style="--d:${Math.min(i,8)*40}ms" data-id="${p.id}">
+    <a class="pc" href="product.html?id=${p.id}" style="--d:${Math.min(i,8)*40}ms" data-id="${p.id}">
       <div class="pc-ph"><span class="pc-cat">${CATS[p.cat]}</span>
+        ${(typeof GALLERY !== 'undefined' && GALLERY[p.id]) ? `<span class="pc-photos">${GALLERY[p.id].length + 1} photos</span>` : ''}
         <img src="assets/img/p/${p.id}.webp" alt="${p.name}" loading="lazy">
-        <button class="pc-quick" data-q="${p.id}">Quick view</button></div>
+        <span class="pc-quick">View details</span></div>
       <div class="pc-body">
         <h3>${p.name}</h3><p class="pc-desc">${p.desc}</p>
         <dl class="pc-spec"><div><dt>Size</dt><dd>${fmtSize(p.size)}</dd></div><div><dt>Class</dt><dd>${p.cls.length ? (p.cls[0]==='PN10–40'?'PN10–40':p.cls[0] + (p.cls.length>1?' – '+p.cls[p.cls.length-1].replace('PN10–40','PN'):'')) : '—'}</dd></div><div><dt>Standard</dt><dd>${p.design.split(' / ')[0]}</dd></div></dl>
         <div class="pc-tags">${p.svc.map(s=>`<span>${SVCS[s]}</span>`).join('')}</div>
-        <div class="pc-act"><button class="pc-more" data-q="${p.id}">View specs →</button>
-          <button class="pc-add ${enquiry.includes(p.id)?'added':''}" data-add="${p.id}" aria-label="Add to enquiry">${enquiry.includes(p.id)?'✓ Added':'+ Enquiry'}</button></div>
-      </div></article>`).join('');
+        <div class="pc-act"><span class="pc-more">View details →</span>
+          <button type="button" class="pc-add ${enquiry.includes(p.id)?'added':''}" data-add="${p.id}" aria-label="Add to enquiry">${enquiry.includes(p.id)?'✓ Added':'+ Enquiry'}</button></div>
+      </div></a>`).join('');
   $('#empty').style.display = list.length ? 'none' : 'block';
-  $$('[data-q]').forEach(b => b.onclick = () => openQuick(b.dataset.q));
-  $$('[data-add]').forEach(b => b.onclick = () => toggleEnq(b.dataset.add));
+  $$('[data-add]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleEnq(b.dataset.add); });
   updateEnqBar();
 }
 
@@ -129,6 +128,7 @@ $('#enq-go').onclick = () => {
   if (ta) ta.value = 'Enquiry for:\n' + enquiry.map(id => '• ' + PRODUCTS.find(p => p.id === id).name).join('\n') + '\n\nSize / class / quantity: ';
   document.getElementById('contact').scrollIntoView({behavior:'smooth'});
 };
+if (location.hash === '#enquire') setTimeout(() => $('#enq-go').click(), 400);
 $('#enq-clear').onclick = () => { enquiry = []; saveEnq(); render(); };
 
 // ---- deep links from home page (products.html#ball, #forged, #pneumatic …)
