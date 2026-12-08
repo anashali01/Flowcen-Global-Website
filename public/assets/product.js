@@ -1,21 +1,21 @@
-// Product detail page: product.html?id=<product id>
+// Product detail page: /product/<product id>
 (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const id = new URLSearchParams(location.search).get('id');
+const id = new URLSearchParams(location.search).get('id') || decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
 const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
 const ov = OVERVIEW[p.id] || {ov:[p.desc], feat:[]};
-const imgs = [`assets/img/p/${p.id}.webp`, ...(GALLERY[p.id] || []).map(g => `assets/img/p/g/${g}.webp`)];
+const imgs = [p.img, ...(GALLERY[p.id] || [])];
 const clsTxt = p.cls.map(c => c === 'PN10–40' ? c : 'Class ' + c).join(', ') || '—';
 let enquiry = []; try { enquiry = JSON.parse(localStorage.getItem('fg-enquiry') || '[]'); } catch (e) {}
 
 document.title = `${p.name} — Flowcen Global`;
-$('#crumbs').innerHTML = `<a href="index.html">Home</a> / <a href="products.html">Products</a> / <a href="products.html#${p.cat}">${CATS[p.cat]}</a> / <span>${p.name}</span>`;
+$('#crumbs').innerHTML = `<a href="/">Home</a> / <a href="/products">Products</a> / <a href="/products#${p.cat}">${CATS[p.cat]}</a> / <span>${p.name}</span>`;
 $('#pd-cat').textContent = CATS[p.cat];
 $('#pd-name').textContent = p.name;
 $('#pd-desc').textContent = p.desc;
 const ansi = p.cls.filter(c => c !== 'PN10–40');
 const clsShort = !p.cls.length ? '—' : !ansi.length ? 'PN10–40' : ansi.length === 1 ? ansi[0] + '#' : `${ansi[0]}# – ${ansi.at(-1)}#`;
-$('#pd-keys').innerHTML = [['Size', fmtSize(p.size)], ['Pressure class', clsShort], ['Design', p.design.split(' / ')[0]]]
+$('#pd-keys').innerHTML = [['Size', fmtSize(p.size)], ['Pressure class', clsShort], ['Design', p.design.split(' / ')[0] || '—']]
   .map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
 $('#pd-feat').innerHTML = ov.feat.map(f => `<li>${f}</li>`).join('');
 
@@ -90,10 +90,10 @@ $('#pd-quote').onclick = () => { const ta = document.querySelector('#contact tex
 const rel = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 3);
 const fill = rel.length < 3 ? PRODUCTS.filter(x => x.cat !== p.cat && x.ind.some(i => p.ind.includes(i))).slice(0, 3 - rel.length) : [];
 $('#rel-cat').textContent = CATS[p.cat];
-$('#rel-all').href = 'products.html#' + p.cat;
+$('#rel-all').href = '/products#' + p.cat;
 $('#related').innerHTML = [...rel, ...fill].map(r => `
-  <a class="pc" href="product.html?id=${r.id}"><div class="pc-ph"><span class="pc-cat">${CATS[r.cat]}</span><img src="assets/img/p/${r.id}.webp" alt="${r.name}" loading="lazy"><span class="pc-quick">View details</span></div>
+  <a class="pc" href="/product/${r.id}"><div class="pc-ph"><span class="pc-cat">${CATS[r.cat]}</span><img src="${r.img}" alt="${r.name}" loading="lazy"><span class="pc-quick">View details</span></div>
   <div class="pc-body"><h3>${r.name}</h3><p class="pc-desc">${r.desc}</p><div class="pc-act"><span class="pc-more">View details →</span></div></div></a>`).join('');
 const idx = PRODUCTS.indexOf(p), pr = PRODUCTS[(idx - 1 + PRODUCTS.length) % PRODUCTS.length], nx = PRODUCTS[(idx + 1) % PRODUCTS.length];
-$('#pd-pn').innerHTML = `<a href="product.html?id=${pr.id}"><small>← Previous</small><b>${pr.name}</b></a><a href="product.html?id=${nx.id}" class="r"><small>Next →</small><b>${nx.name}</b></a>`;
+$('#pd-pn').innerHTML = `<a href="/product/${pr.id}"><small>← Previous</small><b>${pr.name}</b></a><a href="/product/${nx.id}" class="r"><small>Next →</small><b>${nx.name}</b></a>`;
 })();

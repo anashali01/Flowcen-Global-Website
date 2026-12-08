@@ -6,11 +6,11 @@ const WHATSAPP_PRODUCT_MESSAGE = 'Hello Flowcen Global, I am interested in the {
 // Shared header + footer (one place to edit for all pages)
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const page = document.body.dataset.page;
-const links = [['index.html','Home','home'],['about.html','About Us','about'],['products.html','Products','products'],['blog.html','Blog','blog']];
+const links = [['/','Home','home'],['/about','About Us','about'],['/products','Products','products'],['/export','Export Markets','export'],['/blog','Blog','blog']];
 
 document.getElementById('site-header').outerHTML = `
 <header class="header" id="hdr"><div class="wrap">
-  <a href="index.html" class="logo"><img src="assets/img/logo.png" alt="Flowcen Global"></a>
+  <a href="/" class="logo"><img src="/assets/img/logo.png" alt="Flowcen Global"></a>
   <nav class="nav">${links.map(l=>`<a href="${l[0]}" class="${l[2]===page?'active':''}">${l[1]}</a>`).join('')}
     <a href="#contact" class="btn btn-primary">Get a Quote ${ARROW}</a></nav>
   <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -22,18 +22,23 @@ document.getElementById('site-footer').outerHTML = `
     <div><span class="eyebrow" style="color:#fff">Let's talk</span>
       <h2 style="margin-top:14px">Need a valve for your next project?</h2>
       <p>Share size, pressure class, material and end connection. Our team will reply with a quotation and datasheet.</p></div>
-    <form onsubmit="event.preventDefault();this.innerHTML='<h3>Thank you! We will get back to you shortly.</h3>'">
-      <input placeholder="Your name" required><input type="email" placeholder="Email address" required>
-      <textarea rows="3" placeholder="Valve type, size, class, quantity…"></textarea>
+    <form class="enq-form" id="enq-form" novalidate>
+      <div class="ef-row"><input name="name" placeholder="Your name *" required maxlength="80" autocomplete="name"><input name="email" type="email" placeholder="Email address *" required maxlength="120" autocomplete="email"></div>
+      <div class="ef-row"><input name="phone" type="tel" placeholder="Phone / WhatsApp" maxlength="30" autocomplete="tel"><input name="country" placeholder="Country" maxlength="60" autocomplete="country-name"></div>
+      <input name="company" placeholder="Company" maxlength="120" autocomplete="organization">
+      <textarea name="message" rows="3" placeholder="Valve type, size, class, quantity… *" required maxlength="3000"></textarea>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="ef-cf"></div>
+      <p class="ef-msg" role="status"></p>
       <button class="btn btn-light" style="justify-content:center">Send Inquiry ${ARROW}</button>
     </form>
   </div></div></section>
 <footer class="footer"><div class="wrap">
   <div class="footer-grid">
-    <div><img src="assets/img/logo-light.png" alt="Flowcen Global">
+    <div><img src="/assets/img/logo-light.png" alt="Flowcen Global">
       <p style="max-width:300px;font-size:15px">Industrial valves, strainers and flow-control solutions engineered for oil &amp; gas, chemical, power and water industries.</p></div>
     <div><h5>Company</h5><ul>${links.map(l=>`<li><a href="${l[0]}">${l[1]}</a></li>`).join('')}</ul></div>
-    <div><h5>Products</h5><ul><li><a href="products.html#ball">Ball Valve</a></li><li><a href="products.html#gate">Gate Valve</a></li><li><a href="products.html#butterfly">Butterfly Valve</a></li><li><a href="products.html#check">Check Valve</a></li><li><a href="products.html#strainer">Strainer</a></li></ul></div>
+    <div><h5>Products</h5><ul><li><a href="/products#ball">Ball Valve</a></li><li><a href="/products#gate">Gate Valve</a></li><li><a href="/products#butterfly">Butterfly Valve</a></li><li><a href="/products#check">Check Valve</a></li><li><a href="/products#strainer">Strainer</a></li><li><a href="/export">Countries we export to</a></li></ul></div>
     <div><h5>Contact</h5><ul><li><a href="tel:+919265502745">+91 92655 02745</a></li><li><a href="https://wa.me/919265502745" target="_blank" rel="noopener">WhatsApp us</a></li><li>sales@flowcenglobal.com</li><li>Your factory address, City, India</li></ul></div>
   </div>
   <div class="bottom"><span>© ${new Date().getFullYear()} Flowcen Global. All rights reserved.</span><span>ISO 9001 · API 6D · API 600 · CE</span></div>
@@ -112,15 +117,48 @@ document.querySelectorAll('.ind-list li').forEach(li => li.addEventListener('cli
 function act(){ const d = IND[this.dataset.k]; if (!d || this.classList.contains('on')) return;
   document.querySelectorAll('.ind-list li').forEach(x => x.classList.remove('on')); this.classList.add('on');
   panel.innerHTML = `<div class="fade-swap"><span class="eyebrow">Industry</span><h3>${d[0]}</h3><p>${d[1]}</p>
-    <div class="pills">${d[3].map(p=>`<span>${p}</span>`).join('')}</div></div><img class="fade-swap" src="assets/img/${d[2]}.webp" alt="">`; }
+    <div class="pills">${d[3].map(p=>`<span>${p}</span>`).join('')}</div></div><img class="fade-swap" src="/assets/img/${d[2]}.webp" alt="">`; }
 
-// Simple chip filter (blog page) — the products page uses catalog.js
-const fbtns = document.querySelectorAll('.filters button'), prods = document.querySelectorAll('.prod'), q = null;
-function applyFilter(){
-  const f = document.querySelector('.filters button.on')?.dataset.f || 'all', t = (q?.value || '').toLowerCase(); let n = 0;
-  prods.forEach(p => { const ok = (f === 'all' || p.dataset.g === f) && p.textContent.toLowerCase().includes(t); p.classList.toggle('hide', !ok); n += ok; });
-  const em = document.querySelector('.empty'); if (em) em.style.display = n ? 'none' : 'block';
-}
-fbtns.forEach(b => b.onclick = () => { fbtns.forEach(x => x.classList.remove('on')); b.classList.add('on'); applyFilter(); });
-q && q.addEventListener('input', applyFilter);
-if (prods.length && location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({block:'center'}), 300); }
+// Blog category chips
+const fbtns = document.querySelectorAll('.blog-filters button');
+fbtns.forEach(b => b.onclick = () => {
+  fbtns.forEach(x => x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.blog-grid .post').forEach(p => p.classList.toggle('hide', b.dataset.f !== 'all' && p.dataset.g !== b.dataset.f));
+});
+
+// ===== Enquiry form (anti-spam: signed time token + hidden honeypot + server checks) =====
+(() => {
+  const form = document.getElementById('enq-form'); if (!form) return;
+  const msg = form.querySelector('.ef-msg'), btn = form.querySelector('button');
+  const country = document.body.dataset.country; if (country) form.country.value = country;
+  let token = null, cfToken = '';
+  const getToken = () => fetch('/api/form-token', {credentials:'same-origin'}).then(r => r.json()).then(d => {
+    token = d.t;
+    if (d.turnstile && !window.turnstile) { // optional Cloudflare Turnstile
+      window.onTurnstile = () => turnstile.render(form.querySelector('.ef-cf'), {sitekey: d.turnstile, theme: 'dark', callback: t => cfToken = t});
+      const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstile'; sc.async = true; document.head.appendChild(sc);
+    }
+  }).catch(() => {});
+  // Load the token when the form comes near the screen (or on first focus)
+  const tio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tio.disconnect(); if (!token) getToken(); } }, {rootMargin: '600px'});
+  tio.observe(form); form.addEventListener('focusin', () => { if (!token) getToken(); }, {once: true});
+  const show = (t, ok) => { msg.textContent = t; msg.className = 'ef-msg ' + (ok ? 'ok' : 'bad'); };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (d.name.trim().length < 2) return show('Please enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return show('Please enter a valid email address.');
+    if (d.message.trim().length < 10) return show('Please describe your requirement (at least 10 characters).');
+    if (!token) await getToken();
+    btn.disabled = true; show('Sending…', true);
+    try {
+      const r = await fetch('/api/enquiry', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...d, t: token, cf: cfToken, product: document.getElementById('pd-name')?.textContent || '', page: location.pathname})});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { form.innerHTML = '<h3>Thank you! Your enquiry has been received.</h3><p style="margin-top:10px">Our team will reply within one working day. For urgent needs, message us on WhatsApp.</p>'; return; }
+      show(j.error || 'Could not send. Please try again or contact us on WhatsApp.');
+      if (/expired|refresh/i.test(j.error || '')) { token = null; getToken(); }
+    } catch (err) { show('Network error. Please try again or contact us on WhatsApp.'); }
+    btn.disabled = false;
+  });
+})();

@@ -303,3 +303,12 @@ body:has(.enq-bar.show) .wa{bottom:92px}
 @media (max-width:560px){.wa{right:16px;bottom:16px;width:54px;height:54px}.wa-tip{display:none}body:has(.enq-bar.show) .wa{bottom:84px}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* ===== Enquiry form (v5) ===== */
+.enq-form .ef-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.enq-form .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.enq-form .ef-msg{min-height:0;font-size:14px;margin:0}
+.enq-form .ef-msg.bad{color:#FFD5D5}.enq-form .ef-msg.ok{color:#D8F5E3}
+.enq-form button:disabled{opacity:.6;cursor:wait}
+.blog-grid .post.hide{display:none}
+@media(max-width:560px){.enq-form .ef-row{grid-template-columns:1fr}}

@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const state = {cat:new Set(), cls:new Set(), mat:new Set(), op:new Set(), ind:new Set(), svc:new Set(), size:0, q:'', sort:'featured', view:'grid'};
 let enquiry = [];
-try { enquiry = JSON.parse(localStorage.getItem('fg-enquiry') || '[]'); } catch (e) {}
+try { enquiry = JSON.parse(localStorage.getItem('fg-enquiry') || '[]').filter(id => PRODUCTS.some(p => p.id === id)); } catch (e) {}
 const saveEnq = () => { try { localStorage.setItem('fg-enquiry', JSON.stringify(enquiry)); } catch (e) {} };
 const GROUPS = [
   ['cat','Product type',CATS],['svc','Service',SVCS],['cls','Pressure class',Object.fromEntries(CLASSES.map(c=>[c,c==='PN10–40'?c:'Class '+c]))],
@@ -11,9 +11,10 @@ const GROUPS = [
 ];
 
 // ---- category tiles
-const firstImg = c => PRODUCTS.find(p => p.cat === c).id;
+const firstImg = c => (PRODUCTS.find(p => p.cat === c) || {}).img;
+const imgOf = id => (PRODUCTS.find(p => p.id === id) || {}).img || '/assets/img/logo.png';
 $('#cat-tiles').innerHTML = `<button class="tile on" data-c=""><span class="tile-all">${PRODUCTS.length}</span><b>All products</b></button>` +
-  Object.entries(CATS).map(([k,v]) => `<button class="tile" data-c="${k}"><img src="assets/img/p/${firstImg(k)}.webp" alt=""><b>${v}</b><small>${PRODUCTS.filter(p=>p.cat===k).length} items</small></button>`).join('');
+  Object.entries(CATS).filter(([k]) => firstImg(k)).map(([k,v]) => `<button class="tile" data-c="${k}"><img src="${firstImg(k)}" alt=""><b>${v}</b><small>${PRODUCTS.filter(p=>p.cat===k).length} items</small></button>`).join('');
 $$('#cat-tiles .tile').forEach(t => t.onclick = () => { state.cat.clear(); if (t.dataset.c) state.cat.add(t.dataset.c); syncInputs(); render(); $('#results').scrollIntoView({behavior:'smooth', block:'start'}); });
 
 // ---- sidebar
@@ -77,10 +78,10 @@ function render(){
 
   const grid = $('#grid');
   grid.innerHTML = list.map((p,i) => `
-    <a class="pc" href="product.html?id=${p.id}" style="--d:${Math.min(i,8)*40}ms" data-id="${p.id}">
+    <a class="pc" href="/product/${p.id}" style="--d:${Math.min(i,8)*40}ms" data-id="${p.id}">
       <div class="pc-ph"><span class="pc-cat">${CATS[p.cat]}</span>
-        ${(typeof GALLERY !== 'undefined' && GALLERY[p.id]) ? `<span class="pc-photos">${GALLERY[p.id].length + 1} photos</span>` : ''}
-        <img src="assets/img/p/${p.id}.webp" alt="${p.name}" loading="lazy">
+        ${(typeof GALLERY !== 'undefined' && GALLERY[p.id]?.length) ? `<span class="pc-photos">${GALLERY[p.id].length + 1} photos</span>` : ''}
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
         <span class="pc-quick">View details</span></div>
       <div class="pc-body">
         <h3>${p.name}</h3><p class="pc-desc">${p.desc}</p>
@@ -99,7 +100,7 @@ function openQuick(id){
   const p = PRODUCTS.find(x => x.id === id), inE = enquiry.includes(id);
   const row = (k,v) => v ? `<tr><th>${k}</th><td>${v}</td></tr>` : '';
   $('#qv-body').innerHTML = `
-    <div class="qv-img"><img src="assets/img/p/${p.id}.webp" alt=""></div>
+    <div class="qv-img"><img src="${p.img}" alt=""></div>
     <div class="qv-info"><span class="eyebrow">${CATS[p.cat]}</span><h2>${p.name}</h2><p>${p.desc}</p>
       <table class="spec">${row('Size range',fmtSize(p.size))}${row('Pressure class',p.cls.map(c=>c==='PN10–40'?c:c+'#').join(', '))}
         ${row('Materials',p.mat.map(m=>MATS[m]).join(', '))}${row('End connection',p.ends)}${row('Design standard',p.design)}${row('Testing',p.test)}
@@ -121,7 +122,7 @@ function toggleEnq(id){ enquiry = enquiry.includes(id) ? enquiry.filter(x => x !
 function updateEnqBar(){
   const bar = $('#enq-bar'); bar.classList.toggle('show', enquiry.length > 0);
   $('#enq-n').textContent = enquiry.length;
-  $('#enq-thumbs').innerHTML = enquiry.slice(0,4).map(id => `<img src="assets/img/p/${id}.webp" alt="">`).join('');
+  $('#enq-thumbs').innerHTML = enquiry.slice(0,4).map(id => `<img src="${imgOf(id)}" alt="">`).join('');
 }
 $('#enq-go').onclick = () => {
   const ta = document.querySelector('#contact textarea');
@@ -131,7 +132,7 @@ $('#enq-go').onclick = () => {
 if (location.hash === '#enquire') setTimeout(() => $('#enq-go').click(), 400);
 $('#enq-clear').onclick = () => { enquiry = []; saveEnq(); render(); };
 
-// ---- deep links from home page (products.html#ball, #forged, #pneumatic …)
+// ---- deep links from home page (/products#ball, #forged, #pneumatic …)
 const h = location.hash.slice(1);
 if (CATS[h]) state.cat.add(h);
 else if (SVCS[h]) state.svc.add(h);
